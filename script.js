@@ -10,7 +10,14 @@ const PRIZES = [
 ];
 
 const CONTACT_PHONE = "930062409";
+const BOT_USERNAME = "omadshowuzbot";
 const INITIAL_SPINS = 3;
+
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
 
 const wheelCanvas = document.getElementById("wheelCanvas");
 const ctx = wheelCanvas.getContext("2d");
@@ -35,6 +42,7 @@ const modalTitle = document.getElementById("modalTitle");
 const modalPrizeName = document.getElementById("modalPrizeName");
 const modalDesc = document.getElementById("modalDesc");
 const modalContactBox = document.getElementById("modalContactBox");
+const sendToBotBtn = document.getElementById("sendToBotBtn");
 const modalCopyBtn = document.getElementById("modalCopyBtn");
 const playAgainBtn = document.getElementById("playAgainBtn");
 
@@ -42,6 +50,7 @@ let currentAngle = 0; // radians, 0 = 3 o'clock
 let isSpinning = false;
 let spinsLeft = INITIAL_SPINS;
 let wonPrizes = [];
+let lastWonPrize = null;
 let soundEnabled = true;
 let audioCtx = null;
 let bulbPhase = 0;
@@ -227,7 +236,10 @@ function updateUIState() {
       ? "AYLANMOQDA..."
       : "BARABANNI AYLANTIRISH";
     if (!isSpinning) {
-      hintTextEl.textContent = "Barabanni aylantiring va qimmatbaho sovg'alardan birini yutib oling!";
+      const firstName = tg?.initDataUnsafe?.user?.first_name;
+      hintTextEl.textContent = firstName
+        ? `${firstName}, barabanni aylantiring va sovg'alardan birini yutib oling!`
+        : "Barabanni aylantiring va qimmatbaho sovg'alardan birini yutib oling!";
     }
   }
 }
@@ -306,6 +318,7 @@ function handleSpinResult(prize) {
       showContact: false
     });
   } else {
+    lastWonPrize = prize;
     wonPrizes.push(prize);
     renderWonList();
     playWinSound();
@@ -336,6 +349,41 @@ function showModal({ emoji, tag, title, prizeText, desc, showContact }) {
 
 function hideModal() {
   resultModal.hidden = true;
+}
+
+function sendPrizeToBot() {
+  if (!lastWonPrize) return;
+
+  const payload = {
+    action: "prize_won",
+    prize: lastWonPrize.label,
+    all_prizes: wonPrizes.map((p) => p.label),
+    phone: CONTACT_PHONE,
+    user: tg?.initDataUnsafe?.user
+      ? {
+          id: tg.initDataUnsafe.user.id,
+          first_name: tg.initDataUnsafe.user.first_name,
+          username: tg.initDataUnsafe.user.username || null
+        }
+      : null,
+    timestamp: new Date().toISOString()
+  };
+
+  if (tg && typeof tg.sendData === "function" && tg.initData) {
+    try {
+      tg.sendData(JSON.stringify(payload));
+      return;
+    } catch (err) {
+      // Fallback if opened via inline/menu button instead of keyboard web_app button
+    }
+  }
+
+  const botUrl = `https://t.me/${BOT_USERNAME}`;
+  if (tg && typeof tg.openTelegramLink === "function") {
+    tg.openTelegramLink(botUrl);
+  } else {
+    window.open(botUrl, "_blank", "noopener");
+  }
 }
 
 function copyPhone(buttonEl, defaultLabel) {
@@ -413,6 +461,7 @@ soundToggleBtn.addEventListener("click", () => {
 });
 
 copyPhoneBtn.addEventListener("click", () => copyPhone(copyPhoneBtn, "Nusxalash"));
+sendToBotBtn.addEventListener("click", sendPrizeToBot);
 modalCopyBtn.addEventListener("click", () =>
   copyPhone(modalCopyBtn, "Raqamni nusxalash (930062409)")
 );

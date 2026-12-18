@@ -559,6 +559,26 @@ body {
   margin-bottom: 18px;
 }
 
+.modal-bot-btn {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #37aee2 0%, #1e96c8 100%);
+  color: #ffffff;
+  border: none;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.98rem;
+  padding: 14px 18px;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(30, 150, 200, 0.35);
+  transition: transform 0.12s ease;
+}
+
+.modal-bot-btn:hover {
+  transform: translateY(-2px);
+}
+
 .modal-call-btn {
   display: block;
   background: linear-gradient(180deg, #32e675 0%, #0ea84a 100%);
