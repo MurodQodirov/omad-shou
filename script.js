@@ -321,6 +321,7 @@ function handleSpinResult(prize) {
     lastWonPrize = prize;
     wonPrizes.push(prize);
     renderWonList();
+    savePrizeToServer(prize);
     playWinSound();
     launchConfetti();
     showModal({
@@ -351,12 +352,10 @@ function hideModal() {
   resultModal.hidden = true;
 }
 
-function sendPrizeToBot() {
-  if (!lastWonPrize) return;
-
-  const payload = {
+function buildPrizePayload(prizeObj) {
+  return {
     action: "prize_won",
-    prize: lastWonPrize.label,
+    prize: prizeObj.label,
     all_prizes: wonPrizes.map((p) => p.label),
     phone: CONTACT_PHONE,
     user: tg?.initDataUnsafe?.user
@@ -368,6 +367,20 @@ function sendPrizeToBot() {
       : null,
     timestamp: new Date().toISOString()
   };
+}
+
+function savePrizeToServer(prizeObj) {
+  fetch("save.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(buildPrizePayload(prizeObj))
+  }).catch(() => {});
+}
+
+function sendPrizeToBot() {
+  if (!lastWonPrize) return;
+
+  const payload = buildPrizePayload(lastWonPrize);
 
   if (tg && typeof tg.sendData === "function" && tg.initData) {
     try {
