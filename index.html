@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omad Shou — Barabanni Aylantiring!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="stage-bg">
+    <div class="spotlight spotlight-left"></div>
+    <div class="spotlight spotlight-right"></div>
+  </div>
+
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-badge">TV SHOU</span>
+      <h1>OMAD SHOU</h1>
+    </div>
+    <div class="top-controls">
+      <div class="spins-pill" id="spinsPill">
+        <span>Urinishlar:</span>
+        <strong id="spinsCount">3</strong>
+      </div>
+      <button id="soundToggle" class="icon-btn" title="Ovozni yoqish/o'chirish" aria-label="Ovozni yoqish yoki o'chirish">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <main class="game-container">
+    <section class="wheel-section">
+      <div class="wheel-wrapper">
+        <div class="pointer" id="pointer" aria-hidden="true">
+          <div class="pointer-body"></div>
+        </div>
+        <div class="wheel-frame">
+          <canvas id="wheelCanvas" width="560" height="560"></canvas>
+          <button id="centerSpinBtn" class="center-cap" aria-label="Barabanni aylantirish">
+            <span>OMAD</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="action-area">
+        <button id="spinBtn" class="spin-btn">
+          <span class="spin-btn-text">BARABANNI AYLANTIRISH</span>
+        </button>
+        <p class="hint-text" id="hintText">Barabanni aylantiring va qimmatbaho sovg'alardan birini yutib oling!</p>
+      </div>
+    </section>
+
+    <aside class="info-section">
+      <div class="card prizes-card">
+        <h2>🎁 Yutuqlar ro'yxati</h2>
+        <ul id="prizesList" class="prizes-list"></ul>
+      </div>
+
+      <div class="card won-card" id="wonCard">
+        <h2>🏆 Sizning yutuqlaringiz</h2>
+        <ul id="wonList" class="won-list">
+          <li class="empty-won">Hali sovg'a yutilmadi. Barabanni aylantiring!</li>
+        </ul>
+      </div>
+
+      <div class="card contact-card">
+        <div class="contact-header">
+          <span class="phone-icon">📞</span>
+          <div>
+            <h3>Sovg'ani olish uchun</h3>
+            <p>G'olib bo'lganingizdan so'ng quyidagi raqamga murojaat qiling:</p>
+          </div>
+        </div>
+        <div class="phone-box">
+          <a href="tel:+998930062409" class="phone-number">+998 93 006 24 09</a>
+          <button id="copyPhoneBtn" class="copy-btn" data-phone="930062409">Nusxalash</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Win / Result Modal -->
+  <div id="resultModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <button id="closeModalBtn" class="modal-close" aria-label="Yopish">&times;</button>
+      <div class="modal-emoji" id="modalEmoji">🎉</div>
+      <span class="modal-tag" id="modalTag">TABRIKLAYMIZ!</span>
+      <h2 id="modalTitle">Siz sovg'a yutdingiz!</h2>
+      <div class="modal-prize-box" id="modalPrizeName">iPhone 16 Pro</div>
+      <p class="modal-desc" id="modalDesc">
+        Sovg'angizni rasmiylashtirish va olish uchun quyidagi telefon raqamiga murojaat qiling:
+      </p>
+
+      <div class="modal-contact-box" id="modalContactBox">
+        <a href="tel:+998930062409" class="modal-call-btn">
+          📞 Qo'ng'iroq qilish: 93 006 24 09
+        </a>
+        <button id="modalCopyBtn" class="modal-copy-btn">Raqamni nusxalash (930062409)</button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="playAgainBtn" class="secondary-btn">Yana aylantirish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
